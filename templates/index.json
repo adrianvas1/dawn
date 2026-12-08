@@ -254,7 +254,7 @@
             "corner_styling": "soft",
             "quote_marks_style": "serif",
             "card_color": "#f9f9f9",
-            "stars_and_quote_marks_color": "#5C3809",
+            "stars_and_quote_marks_color": "#5c3809",
             "text_color": "#000000",
             "arrows_color": "#000000",
             "show_border": false,
@@ -291,6 +291,31 @@
     "17952010891dd8fe81": {
       "type": "_blocks",
       "settings": {}
+    },
+    "179676651050f6a175": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_691d977_8Vn9Hy": {
+          "type": "ai_gen_block_691d977",
+          "settings": {
+            "desktop_width_percent": 100,
+            "toggle_label": "Doresc factură pe firmă",
+            "company_label": "Denumirea firmei",
+            "tax_label": "CUI",
+            "address_label": "Adresa de facturare",
+            "toggle_attribute": "Factură pe firmă",
+            "toggle_value": "Da",
+            "company_attribute": "Denumirea firmei",
+            "tax_attribute": "CUI",
+            "address_attribute": "Adresa de facturare"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_691d977_8Vn9Hy"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -305,6 +330,7 @@
     "1773771767a4a98bcc",
     "17745105039ce1c4d4",
     "1776153027ca876d5a",
-    "17952010891dd8fe81"
+    "17952010891dd8fe81",
+    "179676651050f6a175"
   ]
 }

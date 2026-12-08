@@ -1,0 +1,168 @@
+{% doc %}
+  @prompt
+    Un bloc simplu pentru coșul Dawn, în română: bifă «Doresc factură pe firmă» care afișează Denumirea firmei, CUI și Adresa de facturare. Trimite aceste valori ca atribute ale coșului prin formularul nativ existent, la apăsarea butonului standard Finalizare comandă. Asociază câmpurile cu formularul real al coșului. Fără formular imbricat, fără cereri de salvare separate, fără interceptarea sau dezactivarea checkout-ului și fără câmpuri obligatorii. Reafișează valorile deja salvate. Aspect compact, centrat, adaptat mobilului, texte editabile. Nu modifica alte blocuri.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-invoice-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin: 16px auto;
+    color: #2d2926;
+    font-family: inherit;
+  }
+
+  .ai-invoice-{{ ai_gen_id }}__inner {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .ai-invoice-{{ ai_gen_id }}__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    font-size: 1.4rem;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .ai-invoice-{{ ai_gen_id }}__toggle input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #594733;
+    flex: 0 0 auto;
+  }
+
+  .ai-invoice-{{ ai_gen_id }}__fields {
+    display: none;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .ai-invoice-{{ ai_gen_id }}__fields.is-visible {
+    display: grid;
+  }
+
+  .ai-invoice-{{ ai_gen_id }}__field {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 13px;
+    border: 1px solid rgba(45, 41, 38, 0.55);
+    border-radius: 0;
+    background: #fff;
+    color: #2d2926;
+    font: inherit;
+    font-size: 1.4rem;
+    box-sizing: border-box;
+  }
+
+  .ai-invoice-{{ ai_gen_id }}__field:focus-visible,
+  .ai-invoice-{{ ai_gen_id }}__toggle input:focus-visible {
+    outline: 2px solid #594733;
+    outline-offset: 2px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-invoice-{{ ai_gen_id }} {
+      width: 100%;
+      padding-inline: 12px;
+      box-sizing: border-box;
+    }
+
+    .ai-invoice-{{ ai_gen_id }}__toggle {
+      font-size: 1.3rem;
+    }
+  }
+{% endstyle %}
+
+<cart-invoice-{{ ai_gen_id }} class="ai-invoice-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-invoice-{{ ai_gen_id }}__inner">
+    <label class="ai-invoice-{{ ai_gen_id }}__toggle">
+      <input
+        type="checkbox"
+        name="attributes[{{ block.settings.toggle_attribute | escape }}]"
+        value="{{ block.settings.toggle_value | escape }}"
+        form="cart"
+        data-invoice-toggle
+        {% if cart.attributes[block.settings.toggle_attribute] == block.settings.toggle_value %}checked{% endif %}
+      >
+      <span>{{ block.settings.toggle_label | escape }}</span>
+    </label>
+    <div class="ai-invoice-{{ ai_gen_id }}__fields{% if cart.attributes[block.settings.toggle_attribute] == block.settings.toggle_value %} is-visible{% endif %}" data-invoice-fields>
+      <input
+        class="ai-invoice-{{ ai_gen_id }}__field"
+        type="text"
+        name="attributes[{{ block.settings.company_attribute | escape }}]"
+        value="{{ cart.attributes[block.settings.company_attribute] | escape }}"
+        form="cart"
+        placeholder="{{ block.settings.company_label | escape }}"
+        aria-label="{{ block.settings.company_label | escape }}"
+      >
+      <input
+        class="ai-invoice-{{ ai_gen_id }}__field"
+        type="text"
+        name="attributes[{{ block.settings.tax_attribute | escape }}]"
+        value="{{ cart.attributes[block.settings.tax_attribute] | escape }}"
+        form="cart"
+        placeholder="{{ block.settings.tax_label | escape }}"
+        aria-label="{{ block.settings.tax_label | escape }}"
+      >
+      <textarea
+        class="ai-invoice-{{ ai_gen_id }}__field"
+        name="attributes[{{ block.settings.address_attribute | escape }}]"
+        form="cart"
+        placeholder="{{ block.settings.address_label | escape }}"
+        aria-label="{{ block.settings.address_label | escape }}"
+        rows="3"
+      >{{ cart.attributes[block.settings.address_attribute] | escape }}</textarea>
+    </div>
+  </div>
+</cart-invoice-{{ ai_gen_id }}>
+
+<script>
+  (() => {
+    const tagName = 'cart-invoice-{{ ai_gen_id }}';
+    if (customElements.get(tagName)) return;
+    class CartInvoice extends HTMLElement {
+      connectedCallback() {
+        const toggle = this.querySelector('[data-invoice-toggle]');
+        const fields = this.querySelector('[data-invoice-fields]');
+        if (!toggle || !fields) return;
+        toggle.addEventListener('change', () => {
+          fields.classList.toggle('is-visible', toggle.checked);
+        });
+      }
+    }
+    customElements.define(tagName, CartInvoice);
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Date facturare firmă",
+  "settings": [
+    { "type": "range", "id": "desktop_width_percent", "label": "Lățime desktop", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "header", "content": "Texte afișate" },
+    { "type": "text", "id": "toggle_label", "label": "Text bifă", "default": "Doresc factură pe firmă" },
+    { "type": "text", "id": "company_label", "label": "Etichetă denumire firmă", "default": "Denumirea firmei" },
+    { "type": "text", "id": "tax_label", "label": "Etichetă CUI", "default": "CUI" },
+    { "type": "text", "id": "address_label", "label": "Etichetă adresă", "default": "Adresa de facturare" },
+    { "type": "header", "content": "Atribute coș" },
+    { "type": "text", "id": "toggle_attribute", "label": "Nume atribut bifă", "default": "Factură pe firmă" },
+    { "type": "text", "id": "toggle_value", "label": "Valoare atribut bifă", "default": "Da" },
+    { "type": "text", "id": "company_attribute", "label": "Nume atribut firmă", "default": "Denumirea firmei" },
+    { "type": "text", "id": "tax_attribute", "label": "Nume atribut CUI", "default": "CUI" },
+    { "type": "text", "id": "address_attribute", "label": "Nume atribut adresă", "default": "Adresa de facturare" }
+  ],
+  "presets": [{ "name": "Date facturare firmă" }],
+  "tag": null,
+  "class": "cart-invoice-block"
+}
+{% endschema %}
