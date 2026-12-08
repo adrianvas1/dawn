@@ -92,12 +92,33 @@
         "padding_top": 36,
         "padding_bottom": 36
       }
+    },
+    "179676575825f34fb1": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_25f947e_rPnnRH": {
+          "type": "ai_gen_block_25f947e",
+          "settings": {
+            "title": "Facturare pe persoană juridică",
+            "message": "Dorești factură pe persoană juridică? Trimite-ne un mesaj cu numărul comenzii, denumirea firmei, CUI și adresa de facturare.",
+            "desktop_width_percent": 100,
+            "max_width": 900,
+            "vertical_spacing": 12
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_25f947e_rPnnRH"
+      ],
+      "settings": {}
     }
   },
   "order": [
     "cart-items",
     "1796764603bd8bccce",
     "cart-footer",
-    "featured-collection"
+    "featured-collection",
+    "179676575825f34fb1"
   ]
 }
