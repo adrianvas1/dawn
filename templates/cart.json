@@ -22,6 +22,7 @@
       "blocks": {
         "ai_gen_block_dc8d02e_yf6WMm": {
           "type": "ai_gen_block_dc8d02e",
+          "disabled": true,
           "settings": {
             "desktop_width_percent": 90,
             "heading": "Date pentru facturare",
