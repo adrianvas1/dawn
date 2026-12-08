@@ -17,6 +17,31 @@
         "padding_bottom": 36
       }
     },
+    "1796764603bd8bccce": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_dc8d02e_yf6WMm": {
+          "type": "ai_gen_block_dc8d02e",
+          "settings": {
+            "desktop_width_percent": 90,
+            "heading": "Date pentru facturare",
+            "checkbox_label": "Doresc factură pe persoană juridică",
+            "company_label": "Denumirea firmei",
+            "cui_label": "CUI",
+            "registry_label": "Nr. Registrul Comerțului",
+            "address_label": "Adresa sediului pentru facturare.",
+            "saving_message": "Se salvează datele…",
+            "error_message": "Datele nu au putut fi salvate. Verifică informațiile și încearcă din nou înainte de checkout.",
+            "note": "Aceste date sunt colectate pentru facturare. Nu emitem facturi prin acest formular și datele nu înlocuiesc adresa de facturare din checkout."
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_dc8d02e_yf6WMm"
+      ],
+      "settings": {}
+    },
     "cart-footer": {
       "type": "main-cart-footer",
       "blocks": {
@@ -38,31 +63,6 @@
         "padding_top": 40,
         "padding_bottom": 40
       }
-    },
-    "1796764603bd8bccce": {
-      "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_dc8d02e_yf6WMm": {
-          "type": "ai_gen_block_dc8d02e",
-          "settings": {
-            "desktop_width_percent": 100,
-            "heading": "Date pentru facturare",
-            "checkbox_label": "Doresc factură pe persoană juridică",
-            "company_label": "Denumirea firmei",
-            "cui_label": "CUI",
-            "registry_label": "Nr. Registrul Comerțului",
-            "address_label": "Adresa sediului pentru facturare.",
-            "saving_message": "Se salvează datele…",
-            "error_message": "Datele nu au putut fi salvate. Verifică informațiile și încearcă din nou înainte de checkout.",
-            "note": "Aceste date sunt colectate pentru facturare. Nu emitem facturi prin acest formular și datele nu înlocuiesc adresa de facturare din checkout."
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_dc8d02e_yf6WMm"
-      ],
-      "settings": {}
     },
     "featured-collection": {
       "type": "featured-collection",
