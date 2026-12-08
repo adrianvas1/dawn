@@ -316,6 +316,26 @@
         "ai_gen_block_691d977_8Vn9Hy"
       ],
       "settings": {}
+    },
+    "1796766576cdb9db0b": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_3bc5d1b_nydqKq": {
+          "type": "ai_gen_block_3bc5d1b",
+          "settings": {
+            "desktop_width_percent": 100,
+            "checkbox_label": "Doresc factură pe firmă",
+            "company_label": "Denumirea firmei",
+            "tax_label": "CUI",
+            "address_label": "Adresa de facturare"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_3bc5d1b_nydqKq"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -331,6 +351,7 @@
     "17745105039ce1c4d4",
     "1776153027ca876d5a",
     "17952010891dd8fe81",
-    "179676651050f6a175"
+    "179676651050f6a175",
+    "1796766576cdb9db0b"
   ]
 }
