@@ -1,6 +1,206 @@
+{% doc %}
+  @prompt
+    Creează un bloc pentru pagina coșului, în română, integrat vizual în tema Dawn existentă, cu o bifă „Doresc factură pe persoană juridică”. La bifare afișează câmpurile Denumirea firmei, CUI, Nr. Registrul Comerțului și Adresa sediului pentru facturare. Folosește cart attributes pentru a salva datele pe comandă, inclusiv opțiunea de persoană juridică; persistă valorile înainte de continuarea spre checkout și repopulează câmpurile din atributele existente ale coșului. Când bifa este debifată, ascunde câmpurile și șterge atributele de firmă salvate anterior, fără să modifici alte atribute. Nu colecta CNP. Formularul trebuie să fie accesibil, adaptat mobilului, cu etichete clare și mesaje de eroare în română dacă salvarea eșuează. Nu permite continuarea prin formular înainte de finalizarea salvării datelor. Păstrează intacte totalurile, reducerile și funcțiile existente ale coșului. Textele trebuie să fie editabile din editor. Secțiunea colectează date pentru facturare, nu emite facturi și nu înlocuiește adresa nativă de facturare din checkout.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-company-invoice-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 20px;
+    margin: 16px 0;
+    color: #2d2926;
+    background: #f5f5f5;
+    border: 1px solid rgba(45, 41, 38, 0.2);
+    border-radius: 8px;
+    font: inherit;
+  }
+  .ai-company-invoice-{{ ai_gen_id }} *,
+  .ai-company-invoice-{{ ai_gen_id }} *::before,
+  .ai-company-invoice-{{ ai_gen_id }} *::after { box-sizing: border-box; }
+  .ai-company-invoice-{{ ai_gen_id }}__title { margin: 0 0 14px; font-size: 1.8rem; line-height: 1.3; color: inherit; }
+  .ai-company-invoice-{{ ai_gen_id }}__toggle { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; line-height: 1.5; }
+  .ai-company-invoice-{{ ai_gen_id }}__toggle input { width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: #594733; }
+  .ai-company-invoice-{{ ai_gen_id }}__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .ai-company-invoice-{{ ai_gen_id }}__field { min-width: 0; }
+  .ai-company-invoice-{{ ai_gen_id }}__field--wide { grid-column: 1 / -1; }
+  .ai-company-invoice-{{ ai_gen_id }}__field label { display: block; margin: 0 0 6px; font-size: 1.4rem; font-weight: 600; }
+  .ai-company-invoice-{{ ai_gen_id }}__field input,
+  .ai-company-invoice-{{ ai_gen_id }}__field textarea { display: block; width: 100%; min-height: 44px; padding: 11px 12px; border: 1px solid rgba(45, 41, 38, 0.55); border-radius: 0; background: #fff; color: #2d2926; font: inherit; }
+  .ai-company-invoice-{{ ai_gen_id }}__field textarea { min-height: 86px; resize: vertical; }
+  .ai-company-invoice-{{ ai_gen_id }}__field input:focus,
+  .ai-company-invoice-{{ ai_gen_id }}__field textarea:focus,
+  .ai-company-invoice-{{ ai_gen_id }}__toggle input:focus-visible { outline: 2px solid #594733; outline-offset: 2px; }
+  .ai-company-invoice-{{ ai_gen_id }}__status { margin: 14px 0 0; font-size: 1.4rem; }
+  .ai-company-invoice-{{ ai_gen_id }}__status[hidden],
+  .ai-company-invoice-{{ ai_gen_id }}__fields[hidden] { display: none; }
+  .ai-company-invoice-{{ ai_gen_id }}__status--error { color: #9b1c1c; }
+  .ai-company-invoice-{{ ai_gen_id }}__status--success { color: #245b36; }
+  .ai-company-invoice-{{ ai_gen_id }}__note { margin: 14px 0 0; font-size: 1.3rem; line-height: 1.5; }
+  @media screen and (max-width: 749px) {
+    .ai-company-invoice-{{ ai_gen_id }} { padding: 16px; }
+    .ai-company-invoice-{{ ai_gen_id }}__fields { grid-template-columns: 1fr; gap: 12px; }
+    .ai-company-invoice-{{ ai_gen_id }}__field--wide { grid-column: auto; }
+  }
+{% endstyle %}
+
+<cart-company-invoice-{{ ai_gen_id }} class="ai-company-invoice-{{ ai_gen_id }}" data-cart-url="{{ routes.cart_url }}" data-error-text="{{ block.settings.error_message | escape }}" data-saving-text="{{ block.settings.saving_message | escape }}" {{ block.shopify_attributes }}>
+  {% if block.settings.heading != blank %}<h2 class="ai-company-invoice-{{ ai_gen_id }}__title">{{ block.settings.heading | escape }}</h2>{% endif %}
+  <label class="ai-company-invoice-{{ ai_gen_id }}__toggle" for="ai-company-toggle-{{ ai_gen_id }}">
+    <input id="ai-company-toggle-{{ ai_gen_id }}" type="checkbox" name="company_invoice" value="true" {% if cart.attributes['Doresc factură pe persoană juridică'] == 'Da' %}checked{% endif %} aria-controls="ai-company-fields-{{ ai_gen_id }}">
+    <span>{{ block.settings.checkbox_label | escape }}</span>
+  </label>
+  <div id="ai-company-fields-{{ ai_gen_id }}" class="ai-company-invoice-{{ ai_gen_id }}__fields" {% unless cart.attributes['Doresc factură pe persoană juridică'] == 'Da' %}hidden{% endunless %}>
+    <div class="ai-company-invoice-{{ ai_gen_id }}__field"><label for="ai-company-name-{{ ai_gen_id }}">{{ block.settings.company_label | escape }}</label><input id="ai-company-name-{{ ai_gen_id }}" name="company_name" type="text" autocomplete="organization" value="{{ cart.attributes['Denumirea firmei'] | escape }}" {% if cart.attributes['Doresc factură pe persoană juridică'] == 'Da' %}required{% endif %}></div>
+    <div class="ai-company-invoice-{{ ai_gen_id }}__field"><label for="ai-company-cui-{{ ai_gen_id }}">{{ block.settings.cui_label | escape }}</label><input id="ai-company-cui-{{ ai_gen_id }}" name="company_cui" type="text" autocomplete="off" value="{{ cart.attributes['CUI'] | escape }}" {% if cart.attributes['Doresc factură pe persoană juridică'] == 'Da' %}required{% endif %}></div>
+    <div class="ai-company-invoice-{{ ai_gen_id }}__field"><label for="ai-company-reg-{{ ai_gen_id }}">{{ block.settings.registry_label | escape }}</label><input id="ai-company-reg-{{ ai_gen_id }}" name="company_registry" type="text" autocomplete="off" value="{{ cart.attributes['Nr. Registrul Comerțului'] | escape }}" {% if cart.attributes['Doresc factură pe persoană juridică'] == 'Da' %}required{% endif %}></div>
+    <div class="ai-company-invoice-{{ ai_gen_id }}__field ai-company-invoice-{{ ai_gen_id }}__field--wide"><label for="ai-company-address-{{ ai_gen_id }}">{{ block.settings.address_label | escape }}</label><textarea id="ai-company-address-{{ ai_gen_id }}" name="company_address" autocomplete="street-address" {% if cart.attributes['Doresc factură pe persoană juridică'] == 'Da' %}required{% endif %}>{{ cart.attributes['Adresa sediului pentru facturare'] | escape }}</textarea></div>
+  </div>
+  <p class="ai-company-invoice-{{ ai_gen_id }}__status" role="status" aria-live="polite" hidden></p>
+  {% if block.settings.note != blank %}<p class="ai-company-invoice-{{ ai_gen_id }}__note">{{ block.settings.note | escape }}</p>{% endif %}
+</cart-company-invoice-{{ ai_gen_id }}>
+
+<script>
+(function() {
+  const tagName = 'cart-company-invoice-{{ ai_gen_id }}';
+  if (customElements.get(tagName)) return;
+  class CartCompanyInvoice extends HTMLElement {
+    connectedCallback() {
+      if (this.initialized) return;
+      this.initialized = true;
+      this.toggle = this.querySelector('input[name="company_invoice"]');
+      this.fields = this.querySelector('.ai-company-invoice-{{ ai_gen_id }}__fields');
+      this.status = this.querySelector('[role="status"]');
+      this.inputs = Array.from(this.fields.querySelectorAll('input, textarea'));
+      this.busy = false;
+      this.toggle.addEventListener('change', () => this.saveChoice());
+      this.inputs.forEach((input) => input.addEventListener('change', () => {
+        if (this.toggle.checked) this.saveDetails();
+      }));
+      document.addEventListener('submit', (event) => this.interceptSubmit(event), true);
+      document.addEventListener('click', (event) => this.interceptCheckoutClick(event), true);
+    }
+    showStatus(message, type) {
+      this.status.textContent = message;
+      this.status.className = 'ai-company-invoice-{{ ai_gen_id }}__status ai-company-invoice-{{ ai_gen_id }}__status--' + type;
+      this.status.hidden = !message;
+    }
+    async updateAttributes(attributes) {
+      const response = await fetch(this.dataset.cartUrl + '/update.js', {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ attributes: attributes })
+      });
+      if (!response.ok) throw new Error('cart_update_failed');
+      return response.json();
+    }
+    async saveChoice() {
+      this.fields.hidden = !this.toggle.checked;
+      this.inputs.forEach((input) => { input.required = this.toggle.checked; });
+      if (this.toggle.checked) {
+        await this.saveDetails();
+      } else {
+        this.setBusy(true);
+        this.showStatus(this.dataset.savingText, 'success');
+        try {
+          await this.updateAttributes({ 'Doresc factură pe persoană juridică': '', 'Denumirea firmei': '', 'CUI': '', 'Nr. Registrul Comerțului': '', 'Adresa sediului pentru facturare': '' });
+          this.inputs.forEach((input) => { input.value = ''; });
+          this.showStatus('', 'success');
+        } catch (error) {
+          this.toggle.checked = true;
+          this.fields.hidden = false;
+          this.inputs.forEach((input) => { input.required = true; });
+          this.showStatus(this.dataset.errorText, 'error');
+        } finally { this.setBusy(false); }
+      }
+    }
+    async saveDetails() {
+      if (!this.toggle.checked || this.busy) return;
+      const invalid = this.inputs.find((input) => !input.value.trim());
+      if (invalid) {
+        if (invalid === this.inputs[0]) this.showStatus(this.dataset.errorText, 'error');
+        return;
+      }
+      this.setBusy(true);
+      this.showStatus(this.dataset.savingText, 'success');
+      const attributes = { 'Doresc factură pe persoană juridică': 'Da' };
+      attributes['Denumirea firmei'] = this.inputs[0].value.trim();
+      attributes['CUI'] = this.inputs[1].value.trim();
+      attributes['Nr. Registrul Comerțului'] = this.inputs[2].value.trim();
+      attributes['Adresa sediului pentru facturare'] = this.inputs[3].value.trim();
+      try { await this.updateAttributes(attributes); this.showStatus('', 'success'); }
+      catch (error) { this.showStatus(this.dataset.errorText, 'error'); }
+      finally { this.setBusy(false); }
+    }
+    setBusy(value) {
+      this.busy = value;
+      this.toggle.disabled = value;
+      this.inputs.forEach((input) => { input.disabled = value; });
+    }
+    shouldIntercept(target) {
+      const control = target.closest('button, input[type="submit"], a[href]');
+      if (!control) return false;
+      const form = control.closest('form');
+      const destination = (control.getAttribute('name') || '') + ' ' + (control.getAttribute('id') || '') + ' ' + (control.getAttribute('href') || '') + ' ' + (form ? form.getAttribute('action') || '' : '');
+      return /checkout/i.test(destination) || (control.type === 'submit' && form && form.querySelector('[name="checkout"]'));
+    }
+    interceptSubmit(event) {
+      if (!this.toggle.checked || !this.shouldIntercept(event.submitter || event.target)) return;
+      event.preventDefault(); event.stopImmediatePropagation(); this.persistThenContinue(event.target, event.submitter);
+    }
+    interceptCheckoutClick(event) {
+      if (!this.toggle.checked || !this.shouldIntercept(event.target)) return;
+      event.preventDefault(); event.stopImmediatePropagation();
+      const button = event.target.closest('button, input[type="submit"]');
+      const form = button && button.form;
+      this.persistThenContinue(form, button);
+    }
+    async persistThenContinue(form, submitter) {
+      if (this.busy) return;
+      if (!this.inputs.every((input) => input.value.trim())) {
+        this.showStatus(this.dataset.errorText, 'error');
+        const firstEmpty = this.inputs.find((input) => !input.value.trim());
+        if (firstEmpty) firstEmpty.focus();
+        return;
+      }
+      this.setBusy(true);
+      this.showStatus(this.dataset.savingText, 'success');
+      const attributes = { 'Doresc factură pe persoană juridică': 'Da', 'Denumirea firmei': this.inputs[0].value.trim(), 'CUI': this.inputs[1].value.trim(), 'Nr. Registrul Comerțului': this.inputs[2].value.trim(), 'Adresa sediului pentru facturare': this.inputs[3].value.trim() };
+      try {
+        await this.updateAttributes(attributes);
+        this.showStatus('', 'success');
+        this.setBusy(false);
+        if (form) {
+          if (form.requestSubmit) form.requestSubmit(submitter || undefined);
+          else form.submit();
+        } else window.location.assign('/checkout');
+      } catch (error) { this.setBusy(false); this.showStatus(this.dataset.errorText, 'error'); }
+    }
+  }
+  customElements.define(tagName, CartCompanyInvoice);
+})();
+</script>
+
 {% schema %}
- {
-   "name": "AI_Block",
-   "tag": "shopify-ai-generated-block"
- }
+{
+  "name": "Date facturare firmă",
+  "settings": [
+    { "type": "range", "id": "desktop_width_percent", "label": "Lățime desktop", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "header", "content": "Texte" },
+    { "type": "text", "id": "heading", "label": "Titlu", "default": "Date pentru facturare" },
+    { "type": "text", "id": "checkbox_label", "label": "Text bifă", "default": "Doresc factură pe persoană juridică" },
+    { "type": "text", "id": "company_label", "label": "Etichetă firmă", "default": "Denumirea firmei" },
+    { "type": "text", "id": "cui_label", "label": "Etichetă CUI", "default": "CUI" },
+    { "type": "text", "id": "registry_label", "label": "Etichetă registru", "default": "Nr. Registrul Comerțului" },
+    { "type": "text", "id": "address_label", "label": "Etichetă adresă", "default": "Adresa sediului pentru facturare" },
+    { "type": "text", "id": "saving_message", "label": "Mesaj salvare", "default": "Se salvează datele…" },
+    { "type": "text", "id": "error_message", "label": "Mesaj eroare", "default": "Datele nu au putut fi salvate. Verifică informațiile și încearcă din nou înainte de checkout." },
+    { "type": "text", "id": "note", "label": "Notă informativă", "default": "Aceste date sunt colectate pentru facturare. Nu emitem facturi prin acest formular și datele nu înlocuiesc adresa de facturare din checkout." }
+  ],
+  "presets": [{ "name": "Date facturare firmă" }],
+  "tag": null,
+  "class": "company-invoice-cart-block"
+}
 {% endschema %}
