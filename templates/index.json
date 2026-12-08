@@ -297,6 +297,7 @@
       "blocks": {
         "ai_gen_block_691d977_8Vn9Hy": {
           "type": "ai_gen_block_691d977",
+          "disabled": true,
           "settings": {
             "desktop_width_percent": 100,
             "toggle_label": "Doresc factură pe firmă",
