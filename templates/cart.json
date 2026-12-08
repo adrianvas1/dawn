@@ -79,7 +79,7 @@
             "company_label": "Denumirea firmei",
             "cui_label": "CUI",
             "registry_label": "Nr. Registrul Comerțului",
-            "address_label": "Adresa sediului pentru facturare",
+            "address_label": "Adresa sediului pentru facturare.",
             "saving_message": "Se salvează datele…",
             "error_message": "Datele nu au putut fi salvate. Verifică informațiile și încearcă din nou înainte de checkout.",
             "note": "Aceste date sunt colectate pentru facturare. Nu emitem facturi prin acest formular și datele nu înlocuiesc adresa de facturare din checkout."
