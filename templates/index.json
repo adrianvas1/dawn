@@ -294,28 +294,6 @@
     },
     "179676651050f6a175": {
       "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_691d977_8Vn9Hy": {
-          "type": "ai_gen_block_691d977",
-          "disabled": true,
-          "settings": {
-            "desktop_width_percent": 100,
-            "toggle_label": "Doresc factură pe firmă",
-            "company_label": "Denumirea firmei",
-            "tax_label": "CUI",
-            "address_label": "Adresa de facturare",
-            "toggle_attribute": "Factură pe firmă",
-            "toggle_value": "Da",
-            "company_attribute": "Denumirea firmei",
-            "tax_attribute": "CUI",
-            "address_attribute": "Adresa de facturare"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_691d977_8Vn9Hy"
-      ],
       "settings": {}
     },
     "1796766576cdb9db0b": {
@@ -323,6 +301,7 @@
       "blocks": {
         "ai_gen_block_3bc5d1b_nydqKq": {
           "type": "ai_gen_block_3bc5d1b",
+          "disabled": true,
           "settings": {
             "desktop_width_percent": 100,
             "checkbox_label": "Doresc factură pe firmă",
@@ -336,6 +315,10 @@
       "block_order": [
         "ai_gen_block_3bc5d1b_nydqKq"
       ],
+      "settings": {}
+    },
+    "179676713760c18ea1": {
+      "type": "_blocks",
       "settings": {}
     }
   },
@@ -353,6 +336,7 @@
     "1776153027ca876d5a",
     "17952010891dd8fe81",
     "179676651050f6a175",
-    "1796766576cdb9db0b"
+    "1796766576cdb9db0b",
+    "179676713760c18ea1"
   ]
 }

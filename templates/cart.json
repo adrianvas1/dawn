@@ -45,22 +45,6 @@
     },
     "179676575825f34fb1": {
       "type": "_blocks",
-      "blocks": {
-        "ai_gen_block_3bc5d1b_6fFqGh": {
-          "type": "ai_gen_block_3bc5d1b",
-          "settings": {
-            "desktop_width_percent": 100,
-            "checkbox_label": "Doresc factură pe firmă",
-            "company_label": "Denumirea firmei",
-            "tax_label": "CUI",
-            "address_label": "Adresa de facturare"
-          },
-          "blocks": {}
-        }
-      },
-      "block_order": [
-        "ai_gen_block_3bc5d1b_6fFqGh"
-      ],
       "settings": {}
     },
     "featured-collection": {
