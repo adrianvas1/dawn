@@ -27,11 +27,19 @@
             "text": "Bine ati venit!",
             "link": ""
           }
+        },
+        "announcement_D7ETUa": {
+          "type": "announcement",
+          "settings": {
+            "text": "Luăm o pauză de sărbători! În perioada 13 decembrie 2026 – 3 ianuarie 2027 suntem în vacanță. Poți comanda în continuare, iar comenzile plasate în acest interval vor fi expediate după 3 ianuarie. Îți mulțumim pentru răbdare!",
+            "link": ""
+          }
         }
       },
       "block_order": [
         "announcement_XeNDbQ",
-        "announcement-bar-0"
+        "announcement-bar-0",
+        "announcement_D7ETUa"
       ],
       "custom_css": [
         ".announcement-bar__message {font-family: \"cabrito-didone\", serif; /* Fontul logo-ului */ letter-spacing: 0.15em; text-transform: uppercase; font-size: 11px; font-weight: 400;}"
