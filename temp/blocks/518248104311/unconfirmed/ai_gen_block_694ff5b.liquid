@@ -1,6 +1,80 @@
+{% doc %}
+  @prompt
+    Creează un pop-up de informare pentru programul de sărbători al Lumoir Studio, cu un aspect discret și elegant, potrivit temei existente, adaptat pentru mobil și desktop. Titlu: „Program de sărbători”. Text: „Luăm o pauză de sărbători! Poți comanda în continuare, iar comenzile plasate în această perioadă vor fi expediate începând cu 7 ianuarie. Îți mulțumim pentru răbdare și îți dorim sărbători liniștite!” Buton de închidere: „Am înțeles”, plus un buton X accesibil. Afișează o dată pe sesiune, fără să blocheze cumpărăturile după închidere și fără formular de abonare. Păstrează titlul, textul și eticheta butonului editabile în editor. Nu modifica alte elemente ale magazinului.
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-holiday-popup-{{ ai_gen_id }} { display: block; width: {{ block.settings.desktop_width_percent }}%; }
+  .ai-holiday-popup-{{ ai_gen_id }}__overlay { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(20,18,16,.48); }
+  .ai-holiday-popup-{{ ai_gen_id }}__overlay.is-open { display: flex; }
+  .ai-holiday-popup-{{ ai_gen_id }}__dialog { position: relative; width: min(100%,480px); padding: 38px 36px 34px; color: #2d2926; background: #f5f5f5; border: 1px solid rgba(89,71,51,.22); border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.2); text-align: center; }
+  .ai-holiday-popup-{{ ai_gen_id }}__close-icon { position: absolute; top: 12px; right: 12px; display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; padding: 0; color: #2d2926; background: transparent; border: 0; border-radius: 50%; cursor: pointer; }
+  .ai-holiday-popup-{{ ai_gen_id }}__close-icon:hover { background: rgba(45,41,38,.08); }
+  .ai-holiday-popup-{{ ai_gen_id }}__close-icon:focus-visible, .ai-holiday-popup-{{ ai_gen_id }}__button:focus-visible { outline: 2px solid #594733; outline-offset: 3px; }
+  .ai-holiday-popup-{{ ai_gen_id }}__close-icon svg { width: 18px; height: 18px; }
+  .ai-holiday-popup-{{ ai_gen_id }}__title { margin: 0 28px 16px; color: #2d2926; font-family: var(--font-heading-family, Georgia,serif); font-size: 30px; line-height: 1.2; font-weight: 400; }
+  .ai-holiday-popup-{{ ai_gen_id }}__message { margin: 0 auto 26px; max-width: 380px; color: #2d2926; font-family: var(--font-body-family, Georgia,serif); font-size: 16px; line-height: 1.65; }
+  .ai-holiday-popup-{{ ai_gen_id }}__button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 12px 28px; color: #f5f5f5; background: #594733; border: 1px solid #594733; border-radius: 8px; font: inherit; font-size: 15px; cursor: pointer; transition: background-color 150ms ease,color 150ms ease; }
+  .ai-holiday-popup-{{ ai_gen_id }}__button:hover { color: #594733; background: #f5f5f5; }
+  @media screen and (max-width: 600px) { .ai-holiday-popup-{{ ai_gen_id }}__overlay { padding: 16px; } .ai-holiday-popup-{{ ai_gen_id }}__dialog { padding: 34px 24px 26px; } .ai-holiday-popup-{{ ai_gen_id }}__title { font-size: 26px; } .ai-holiday-popup-{{ ai_gen_id }}__message { font-size: 15px; } }
+  @media (prefers-reduced-motion: reduce) { .ai-holiday-popup-{{ ai_gen_id }}__button { transition: none; } }
+{% endstyle %}
+
+<holiday-notice-{{ ai_gen_id }} class="ai-holiday-popup-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-holiday-popup-{{ ai_gen_id }}__overlay" hidden>
+    <section class="ai-holiday-popup-{{ ai_gen_id }}__dialog" role="dialog" aria-modal="true" aria-labelledby="ai-holiday-title-{{ ai_gen_id }}" aria-describedby="ai-holiday-message-{{ ai_gen_id }}" tabindex="-1">
+      <button class="ai-holiday-popup-{{ ai_gen_id }}__close-icon" type="button" aria-label="Închide fereastra"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <h2 class="ai-holiday-popup-{{ ai_gen_id }}__title" id="ai-holiday-title-{{ ai_gen_id }}">{{ block.settings.title | escape }}</h2>
+      <div class="ai-holiday-popup-{{ ai_gen_id }}__message" id="ai-holiday-message-{{ ai_gen_id }}">{{ block.settings.message | escape | newline_to_br }}</div>
+      <button class="ai-holiday-popup-{{ ai_gen_id }}__button" type="button">{{ block.settings.button_label | escape }}</button>
+    </section>
+  </div>
+</holiday-notice-{{ ai_gen_id }}>
+
+<script>
+  (() => {
+    const tagName = 'holiday-notice-{{ ai_gen_id }}';
+    if (customElements.get(tagName)) return;
+    class HolidayNotice{{ ai_gen_id }} extends HTMLElement {
+      connectedCallback() {
+        this.overlay = this.querySelector('.ai-holiday-popup-{{ ai_gen_id }}__overlay');
+        this.dialog = this.querySelector('.ai-holiday-popup-{{ ai_gen_id }}__dialog');
+        this.closeButtons = this.querySelectorAll('.ai-holiday-popup-{{ ai_gen_id }}__close-icon, .ai-holiday-popup-{{ ai_gen_id }}__button');
+        this.storageKey = 'lumoir-holiday-notice-dismissed-{{ ai_gen_id }}';
+        try { if (sessionStorage.getItem(this.storageKey)) return; } catch (error) {}
+        this.openTimer = window.setTimeout(() => this.open(), 600);
+        this.closeButtons.forEach((button) => button.addEventListener('click', () => this.close()));
+        this.handleKeydown = (event) => {
+          if (event.key === 'Escape' && this.overlay.classList.contains('is-open')) this.close();
+          if (event.key === 'Tab' && this.overlay.classList.contains('is-open')) {
+            const focusable = Array.from(this.dialog.querySelectorAll('button:not([disabled])'));
+            if (event.shiftKey && document.activeElement === focusable[0]) { event.preventDefault(); focusable[focusable.length - 1].focus(); }
+            else if (!event.shiftKey && document.activeElement === focusable[focusable.length - 1]) { event.preventDefault(); focusable[0].focus(); }
+          }
+        };
+        document.addEventListener('keydown', this.handleKeydown);
+      }
+      disconnectedCallback() { window.clearTimeout(this.openTimer); if (this.handleKeydown) document.removeEventListener('keydown', this.handleKeydown); }
+      open() { this.overlay.hidden = false; this.overlay.classList.add('is-open'); this.dialog.focus(); }
+      close() { this.overlay.classList.remove('is-open'); this.overlay.hidden = true; try { sessionStorage.setItem(this.storageKey, 'true'); } catch (error) {} }
+    }
+    customElements.define(tagName, HolidayNotice{{ ai_gen_id }});
+  })();
+</script>
+
 {% schema %}
- {
-   "name": "AI_Block",
-   "tag": "shopify-ai-generated-block"
- }
+{
+  "name": "Holiday notice popup",
+  "settings": [
+    { "type": "range", "id": "desktop_width_percent", "label": "Desktop width", "min": 50, "max": 100, "step": 5, "unit": "%", "default": 100 },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Program de sărbători" },
+    { "type": "textarea", "id": "message", "label": "Message", "default": "Luăm o pauză de sărbători! Poți comanda în continuare, iar comenzile plasate în această perioadă vor fi expediate începând cu 7 ianuarie. Îți mulțumim pentru răbdare și îți dorim sărbători liniștite!" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Am înțeles" }
+  ],
+  "presets": [{ "name": "Holiday notice popup" }],
+  "tag": null,
+  "class": "holiday-notice-popup-block"
+}
 {% endschema %}
