@@ -320,6 +320,25 @@
     "179676713760c18ea1": {
       "type": "_blocks",
       "settings": {}
+    },
+    "179709520948ef37ab": {
+      "type": "_blocks",
+      "blocks": {
+        "ai_gen_block_694ff5b_W8HL4G": {
+          "type": "ai_gen_block_694ff5b",
+          "settings": {
+            "desktop_width_percent": 100,
+            "title": "Program de sărbători",
+            "message": "Luăm o pauză de sărbători! Poți comanda în continuare, iar comenzile plasate în această perioadă vor fi expediate începând cu 7 ianuarie. Îți mulțumim pentru răbdare și îți dorim sărbători liniștite!",
+            "button_label": "Am înțeles"
+          },
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "ai_gen_block_694ff5b_W8HL4G"
+      ],
+      "settings": {}
     }
   },
   "order": [
@@ -337,6 +356,7 @@
     "17952010891dd8fe81",
     "179676651050f6a175",
     "1796766576cdb9db0b",
-    "179676713760c18ea1"
+    "179676713760c18ea1",
+    "179709520948ef37ab"
   ]
 }
